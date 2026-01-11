@@ -1,0 +1,1327 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <title>Etalase Makeup - Beauty Hub</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script><!-- Canva SDKs -->
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    html, body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+    }
+    /* Simple scrollbar styling for side cart & modal */
+    .scroll-smooth-custom::-webkit-scrollbar {
+      width: 6px;
+    }
+    .scroll-smooth-custom::-webkit-scrollbar-thumb {
+      background-color: rgba(148, 27, 69, 0.6);
+      border-radius: 999px;
+    }
+    .scroll-smooth-custom::-webkit-scrollbar-track {
+      background-color: transparent;
+    }
+    /* Focus outline */
+    .focus-ring:focus-visible {
+      outline: 2px solid #F9A8D4;
+      outline-offset: 2px;
+    }
+    /* Timeline styling */
+    .timeline-item {
+      position: relative;
+      padding-left: 2rem;
+    }
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: 0.5rem;
+      top: 2rem;
+      bottom: -1rem;
+      width: 2px;
+      background: linear-gradient(to bottom, rgba(236, 72, 153, 0.3), transparent);
+    }
+    .timeline-item:last-child::before {
+      display: none;
+    }
+    .timeline-dot {
+      position: absolute;
+      left: 0;
+      top: 0.5rem;
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .timeline-dot.active {
+      background: linear-gradient(135deg, #EC4899, #F97393);
+      box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.2);
+    }
+    .timeline-dot.completed {
+      background: linear-gradient(135deg, #10B981, #34D399);
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
+    }
+    .timeline-dot.pending {
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px solid rgba(236, 72, 153, 0.3);
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="w-full h-full bg-gradient-to-br from-pink-50 via-white to-pink-50 text-gray-900">
+  <header id="main-header" class="w-full sticky top-0 z-30 bg-gradient-to-r from-pink-500 via-pink-600 to-pink-500 shadow-lg">
+   <nav class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between" aria-label="Navigasi utama"><!-- Logo & Brand -->
+    <div class="flex items-center gap-3">
+     <div class="h-10 w-10 rounded-full bg-white/20 backdrop-blur-sm border-2 border-white/40 flex items-center justify-center shadow-md"><span class="text-xs font-bold tracking-tight text-white">EM</span>
+     </div>
+     <div class="leading-tight">
+      <p class="text-xs uppercase tracking-[0.2em] text-pink-100">Etalase Makeup</p>
+      <p class="text-base font-semibold text-white">beauty hub</p>
+     </div>
+    </div><!-- Desktop Menu -->
+    <div class="hidden md:flex items-center gap-6 text-sm"><button data-nav="beranda" class="nav-link text-pink-100 hover:text-white transition-colors focus-ring font-medium">Beranda</button> <button data-nav="produk" class="nav-link text-pink-100 hover:text-white transition-colors focus-ring font-medium">Produk</button> <button data-nav="analyst" class="nav-link text-pink-100 hover:text-white transition-colors focus-ring font-medium">AI Analyst</button> <button data-nav="bantuan" class="nav-link text-pink-100 hover:text-white transition-colors focus-ring font-medium">Bantuan</button> <button data-nav="tracking" id="nav-tracking-desktop" class="nav-link text-pink-100 hover:text-white transition-colors focus-ring font-medium hidden">Lacak Pesanan</button> <button data-nav="profil" id="nav-profil-desktop" class="nav-link text-pink-100 hover:text-white transition-colors focus-ring font-medium hidden">Profil</button> <!-- Cart --> <button id="cart-button" class="relative flex items-center gap-1 text-pink-100 hover:text-white transition-colors focus-ring font-medium" aria-label="Buka keranjang"> <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white/20 backdrop-blur-sm border border-white/30"> <!-- Simple bag icon -->
+       <svg class="w-4 h-4 text-white" viewbox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 7V6a5 5 0 0 1 10 0v1h2a1 1 0 0 1 .99 1.141l-1.5 11A2 2 0 0 1 16.5 21h-9a2 2 0 0 1-1.98-1.859l-1.5-11A1 1 0 0 1 5 7h2zm2 0h6V6a3 3 0 0 0-6 0v1z" />
+       </svg></span> <span>Keranjang</span> <span id="cart-count-badge" class="ml-1 inline-flex items-center justify-center min-w-[20px] px-1.5 h-5 rounded-full bg-white text-pink-600 text-[11px] font-semibold shadow-sm">0</span> </button> <!-- Profil --> <button id="profile-button" class="flex items-center gap-2 text-pink-100 hover:text-white transition-colors focus-ring font-medium">
+      <div class="w-8 h-8 rounded-full bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center"><span class="text-xs font-semibold text-white">P</span>
+      </div><span id="profile-label">Masuk / Daftar</span> </button>
+    </div><!-- Mobile right side -->
+    <div class="md:hidden flex items-center gap-3"><button id="cart-button-mobile" class="relative flex items-center justify-center w-9 h-9 rounded-full bg-white/20 backdrop-blur-sm border border-white/30 focus-ring" aria-label="Buka keranjang">
+      <svg class="w-4 h-4 text-white" viewbox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 7V6a5 5 0 0 1 10 0v1h2a1 1 0 0 1 .99 1.141l-1.5 11A2 2 0 0 1 16.5 21h-9a2 2 0 0 1-1.98-1.859l-1.5-11A1 1 0 0 1 5 7h2zm2 0h6V6a3 3 0 0 0-6 0v1z" />
+      </svg><span id="cart-count-badge-mobile" class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[18px] px-1 h-4 rounded-full bg-white text-pink-600 text-[10px] font-semibold shadow-sm">0</span> </button> <button id="mobile-menu-toggle" class="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-pink-100 focus-ring" aria-label="Buka menu">
+      <svg id="mobile-menu-icon-open" class="w-5 h-5" viewbox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 7h16v2H4zm0 4h16v2H4zm0 4h10v2H4z" />
+      </svg>
+      <svg id="mobile-menu-icon-close" class="w-5 h-5 hidden" viewbox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.225 4.811L4.811 6.225 10.586 12l-5.775 5.775 1.414 1.414L12 13.414l5.775 5.775 1.414-1.414L13.414 12l5.775-5.775-1.414-1.414L12 10.586z" />
+      </svg></button>
+    </div>
+   </nav><!-- Mobile Menu -->
+   <div id="mobile-menu" class="md:hidden max-w-6xl mx-auto px-4 pb-3 hidden">
+    <div class="flex flex-col gap-2 text-sm"><button data-nav="beranda" class="nav-link text-left text-pink-100 hover:text-white py-1 focus-ring">Beranda</button> <button data-nav="produk" class="nav-link text-left text-pink-100 hover:text-white py-1 focus-ring">Produk</button> <button data-nav="analyst" class="nav-link text-left text-pink-100 hover:text-white py-1 focus-ring">AI Analyst</button> <button data-nav="bantuan" class="nav-link text-left text-pink-100 hover:text-white py-1 focus-ring">Bantuan</button> <button data-nav="tracking" id="nav-tracking-mobile" class="nav-link text-left text-pink-100 hover:text-white py-1 focus-ring hidden">Lacak Pesanan</button> <button data-nav="profil" id="nav-profil-mobile" class="nav-link text-left text-pink-100 hover:text-white py-1 focus-ring hidden">Profil Saya</button> <button id="profile-button-mobile" class="text-left text-pink-100 hover:text-white py-1 focus-ring">Profil / Masuk</button>
+    </div>
+   </div>
+  </header>
+  <main id="app-main" class="w-full min-h-full">
+   <div class="max-w-6xl mx-auto px-4 py-6 md:py-10 space-y-10"><!-- SECTION: Beranda / Hero -->
+    <section id="section-beranda" class="grid md:grid-cols-[1.2fr,0.9fr] gap-8 items-center">
+     <div class="space-y-5">
+      <h1 id="hero-title" class="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 leading-tight">Temukan Wajah Terbaikmu di <span class="bg-gradient-to-r from-pink-600 to-pink-500 bg-clip-text text-transparent">beauty hub</span></h1>
+      <p id="hero-subtitle" class="text-sm md:text-base text-gray-700 max-w-xl">Kurasi produk makeup pilihan dengan nuansa hangat, formulasi lembut, dan warna yang memeluk kepercayaan dirimu. Jelajahi lipstik, eyeshadow, dan foundation yang dirancang untuk semua warna kulit.</p>
+      <div class="flex flex-wrap gap-3 items-center"><button data-nav="produk" class="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-gradient-to-r from-pink-600 to-pink-500 hover:from-pink-700 hover:to-pink-600 text-white text-sm font-semibold shadow-lg shadow-pink-600/30 transition-all focus-ring"> Belanja Sekarang </button> <button data-nav="bantuan" class="inline-flex items-center justify-center px-4 py-2 rounded-full border-2 border-pink-300 text-sm font-medium text-pink-700 hover:bg-pink-50 transition-colors focus-ring"> Tanya soal shade … </button>
+      </div>
+      <div class="flex flex-wrap gap-4 text-xs text-gray-600">
+       <div class="flex items-center gap-2"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-100 border border-amber-300"> <span>⭐</span> </span> <span>4.9/5 rating dari pecinta makeup</span>
+       </div>
+       <div class="flex items-center gap-2"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 border border-blue-300"> <span>⚡</span> </span> <span>Pengiriman cepat &amp; aman</span>
+       </div>
+      </div>
+     </div>
+    </section><!-- SECTION: Produk / Etalase -->
+    <section id="section-produk" class="space-y-4" aria-label="Etalase produk makeup">
+     <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
+      <div>
+       <h2 class="text-xl md:text-2xl font-bold text-gray-900">Etalase Makeup Pilihan</h2>
+       <p class="text-xs md:text-sm text-gray-600">10 produk makeup favorit dengan formula lembut, pigmen intens, dan hasil akhir flawless.</p>
+      </div><!-- Filter kategori -->
+      <div class="flex flex-wrap gap-2 text-xs md:text-sm"><button data-filter="Semua" class="filter-pill px-3 py-1.5 rounded-full border-2 border-pink-600 bg-pink-600 text-white font-semibold focus-ring"> Semua </button> <button data-filter="Lipstik" class="filter-pill px-3 py-1.5 rounded-full border-2 border-gray-300 text-gray-700 hover:bg-gray-50 font-medium focus-ring"> Lipstik </button> <button data-filter="Eyeshadow" class="filter-pill px-3 py-1.5 rounded-full border-2 border-gray-300 text-gray-700 hover:bg-gray-50 font-medium focus-ring"> Eyeshadow </button> <button data-filter="Foundation" class="filter-pill px-3 py-1.5 rounded-full border-2 border-gray-300 text-gray-700 hover:bg-gray-50 font-medium focus-ring"> Foundation </button> <button data-filter="Terlaris" class="filter-pill px-3 py-1.5 rounded-full border-2 border-amber-500 bg-amber-500 text-white hover:bg-amber-600 font-semibold focus-ring"> Terlaris </button>
+      </div>
+     </div><!-- Grid produk -->
+     <div id="product-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-2"></div>
+    </section><!-- SECTION: Checkout -->
+    <section id="section-checkout" class="hidden"></section><!-- SECTION: Tracking -->
+    <section id="section-tracking" class="hidden"></section><!-- SECTION: Profil -->
+    <section id="section-profil" class="hidden"></section><!-- SECTION: Bantuan -->
+    <section id="section-bantuan" class="hidden space-y-6">
+     <h2 class="text-2xl font-bold text-gray-900">Bantuan &amp; FAQ</h2>
+     <div class="space-y-3">
+      <details class="bg-white border-2 border-pink-200 rounded-xl p-4 shadow-sm"><summary class="font-semibold text-gray-900 cursor-pointer">Bagaimana cara memilih shade yang tepat?</summary>
+       <p class="mt-2 text-sm text-gray-700">Kami menyediakan panduan shade untuk setiap produk. Kamu bisa konsultasi gratis dengan beauty advisor kami melalui WhatsApp.</p>
+      </details>
+      <details class="bg-white border-2 border-pink-200 rounded-xl p-4 shadow-sm"><summary class="font-semibold text-gray-900 cursor-pointer">Berapa lama pengiriman?</summary>
+       <p class="mt-2 text-sm text-gray-700">Pengiriman standar 2-4 hari kerja. Untuk area Jabodetabek bisa same-day delivery.</p>
+      </details>
+      <details class="bg-white border-2 border-pink-200 rounded-xl p-4 shadow-sm"><summary class="font-semibold text-gray-900 cursor-pointer">Apakah produk original?</summary>
+       <p class="mt-2 text-sm text-gray-700">100% original dengan sertifikat BPOM. Kami jaminan uang kembali jika terbukti palsu.</p>
+      </details>
+     </div>
+    </section><!-- SECTION: AI Analyst -->
+    <section id="section-analyst" class="hidden space-y-6">
+     <h2 class="text-2xl font-bold text-gray-900">AI Beauty Analyst 🤖✨</h2><!-- Face Analysis Form -->
+     <div id="face-analysis-form" class="bg-gradient-to-br from-pink-50 to-white border-2 border-pink-200 rounded-2xl p-6 shadow-lg">
+      <div class="flex items-center gap-3 mb-4">
+       <div class="w-12 h-12 rounded-full bg-gradient-to-br from-pink-500 to-pink-600 flex items-center justify-center text-2xl shadow-md">
+        🔍
+       </div>
+       <div>
+        <h3 class="font-bold text-gray-900">Analisis Wajah &amp; Kulit</h3>
+        <p class="text-xs text-gray-600">Dapatkan rekomendasi produk yang tepat untukmu!</p>
+       </div>
+      </div>
+      <form id="analysis-form" class="space-y-4">
+       <div><label for="skin-type" class="block text-sm font-semibold text-gray-900 mb-2">1. Jenis Kulit</label> <select id="skin-type" required class="w-full px-4 py-3 border-2 border-pink-300 rounded-xl focus:border-pink-500 focus:outline-none text-sm bg-white"> <option value="">Pilih jenis kulit...</option> <option value="kering">Kering - Terasa kencang, sering flaky</option> <option value="berminyak">Berminyak - Mudah kilap, pori besar</option> <option value="kombinasi">Kombinasi - T-zone berminyak, pipi kering</option> <option value="normal">Normal - Seimbang, tidak terlalu kering/berminyak</option> <option value="sensitif">Sensitif - Mudah iritasi, kemerahan</option> </select>
+       </div>
+       <div><label for="skin-tone" class="block text-sm font-semibold text-gray-900 mb-2">2. Warna Kulit</label> <select id="skin-tone" required class="w-full px-4 py-3 border-2 border-pink-300 rounded-xl focus:border-pink-500 focus:outline-none text-sm bg-white"> <option value="">Pilih warna kulit...</option> <option value="sangat-terang">Sangat Terang - Porcelain, mudah terbakar matahari</option> <option value="terang">Terang - Fair, kadang terbakar matahari</option> <option value="medium">Medium - Beige/tan, jarang terbakar</option> <option value="sawo-matang">Sawo Matang - Warm tan, tidak mudah terbakar</option> <option value="gelap">Gelap - Deep brown, tidak pernah terbakar</option> </select>
+       </div>
+       <div><label for="undertone" class="block text-sm font-semibold text-gray-900 mb-2">3. Undertone Kulit</label> <select id="undertone" required class="w-full px-4 py-3 border-2 border-pink-300 rounded-xl focus:border-pink-500 focus:outline-none text-sm bg-white"> <option value="">Pilih undertone...</option> <option value="cool">Cool - Urat nadi terlihat biru/ungu</option> <option value="warm">Warm - Urat nadi terlihat hijau</option> <option value="neutral">Neutral - Campuran biru &amp; hijau</option> </select>
+       </div>
+       <div><label class="block text-sm font-semibold text-gray-900 mb-2">4. Masalah Kulit (pilih yang sesuai)</label>
+        <div class="space-y-2"><label class="flex items-center gap-2 text-sm text-gray-700"> <input type="checkbox" name="concern" value="jerawat" class="w-4 h-4 rounded border-pink-300 text-pink-600 focus:ring-pink-500"> <span>Jerawat / Acne</span> </label> <label class="flex items-center gap-2 text-sm text-gray-700"> <input type="checkbox" name="concern" value="pori" class="w-4 h-4 rounded border-pink-300 text-pink-600 focus:ring-pink-500"> <span>Pori-pori besar</span> </label> <label class="flex items-center gap-2 text-sm text-gray-700"> <input type="checkbox" name="concern" value="kusam" class="w-4 h-4 rounded border-pink-300 text-pink-600 focus:ring-pink-500"> <span>Kulit kusam</span> </label> <label class="flex items-center gap-2 text-sm text-gray-700"> <input type="checkbox" name="concern" value="keriput" class="w-4 h-4 rounded border-pink-300 text-pink-600 focus:ring-pink-500"> <span>Garis halus / Keriput</span> </label> <label class="flex items-center gap-2 text-sm text-gray-700"> <input type="checkbox" name="concern" value="flek" class="w-4 h-4 rounded border-pink-300 text-pink-600 focus:ring-pink-500"> <span>Flek hitam / Dark spots</span> </label>
+        </div>
+       </div>
+       <div><label for="makeup-level" class="block text-sm font-semibold text-gray-900 mb-2">5. Level Pengalaman Makeup</label> <select id="makeup-level" required class="w-full px-4 py-3 border-2 border-pink-300 rounded-xl focus:border-pink-500 focus:outline-none text-sm bg-white"> <option value="">Pilih level...</option> <option value="pemula">Pemula - Baru mulai belajar makeup</option> <option value="menengah">Menengah - Sudah paham basic makeup</option> <option value="mahir">Mahir - Sering eksperimen dengan look berbeda</option> </select>
+       </div><button type="submit" class="w-full px-6 py-3 rounded-full bg-gradient-to-r from-pink-600 to-pink-500 hover:from-pink-700 hover:to-pink-600 text-white font-semibold shadow-lg focus-ring"> 🔍 Analisis Sekarang </button>
+      </form>
+     </div><!-- Analysis Result (hidden initially) -->
+     <div id="analysis-result" class="hidden bg-gradient-to-br from-pink-50 to-white border-2 border-pink-200 rounded-2xl p-6 shadow-lg">
+      <div class="flex items-center justify-between mb-4">
+       <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-pink-500 to-pink-600 flex items-center justify-center text-2xl shadow-md">
+         ✨
+        </div>
+        <div>
+         <h3 class="font-bold text-gray-900">Hasil Analisis</h3>
+         <p class="text-xs text-gray-600">Rekomendasi khusus untukmu</p>
+        </div>
+       </div><button onclick="resetAnalysis()" class="text-xs text-pink-600 hover:text-pink-700 font-medium focus-ring px-3 py-1 rounded-full border border-pink-300 hover:bg-pink-50"> Analisis Ulang </button>
+      </div>
+      <div id="analysis-content" class="space-y-4"></div>
+     </div><!-- Chat Interface (shown after analysis) -->
+     <div id="chat-interface" class="hidden bg-gradient-to-br from-pink-50 to-white border-2 border-pink-200 rounded-2xl p-6 shadow-lg">
+      <div class="flex items-center gap-3 mb-4">
+       <div class="w-12 h-12 rounded-full bg-gradient-to-br from-pink-500 to-pink-600 flex items-center justify-center text-2xl shadow-md">
+        🤖
+       </div>
+       <div>
+        <h3 class="font-bold text-gray-900">Beauty AI Assistant</h3>
+        <p class="text-xs text-gray-600">Ada pertanyaan lain? Tanya aja!</p>
+       </div>
+      </div>
+      <div id="chat-messages" class="space-y-3 mb-4 max-h-96 overflow-y-auto scroll-smooth-custom p-3 bg-white rounded-xl border border-pink-200"></div>
+      <form id="chat-form" class="flex gap-2"><input type="text" id="chat-input" placeholder="Ketik pertanyaan kamu di sini..." required class="flex-1 px-4 py-3 border-2 border-pink-300 rounded-full focus:border-pink-500 focus:outline-none text-sm"> <button type="submit" class="px-6 py-3 rounded-full bg-gradient-to-r from-pink-600 to-pink-500 hover:from-pink-700 hover:to-pink-600 text-white font-semibold shadow-lg focus-ring"> Kirim </button>
+      </form>
+     </div>
+     <div class="grid md:grid-cols-3 gap-4"><button onclick="showQuickTip('lipstik')" class="p-4 bg-white border-2 border-pink-200 rounded-xl hover:border-pink-400 hover:shadow-lg transition-all text-left">
+       <div class="text-2xl mb-2">
+        💄
+       </div><p class="text-sm font-semibold text-gray-900">Tips Lipstik</p><p class="text-xs text-gray-600 mt-1">Cara pilih shade yang tepat</p></button> <button onclick="showQuickTip('natural')" class="p-4 bg-white border-2 border-pink-200 rounded-xl hover:border-pink-400 hover:shadow-lg transition-all text-left">
+       <div class="text-2xl mb-2">
+        ✨
+       </div><p class="text-sm font-semibold text-gray-900">Makeup Natural</p><p class="text-xs text-gray-600 mt-1">Tips untuk pemula</p></button> <button onclick="showQuickTip('foundation')" class="p-4 bg-white border-2 border-pink-200 rounded-xl hover:border-pink-400 hover:shadow-lg transition-all text-left">
+       <div class="text-2xl mb-2">
+        🎨
+       </div><p class="text-sm font-semibold text-gray-900">Pilih Foundation</p><p class="text-xs text-gray-600 mt-1">Sesuai jenis kulit</p></button>
+     </div>
+    </section>
+   </div>
+  </main>
+  <footer class="w-full bg-gradient-to-r from-pink-500 via-pink-600 to-pink-500 mt-12">
+   <div class="max-w-6xl mx-auto px-4 py-8 text-center">
+    <p class="text-sm text-pink-100">© 2024 Beauty Hub. Semua hak dilindungi.</p>
+    <p class="text-xs text-pink-200 mt-1">Produk makeup pilihan untuk semua warna kulit 💄✨</p>
+   </div>
+  </footer><!-- Side Cart Panel -->
+  <div id="side-cart" class="fixed top-0 right-0 h-full w-full md:w-96 bg-white shadow-2xl transform translate-x-full transition-transform duration-300 z-40 flex flex-col">
+   <div class="flex items-center justify-between p-4 border-b-2 border-pink-200 bg-gradient-to-r from-pink-50 to-white">
+    <h3 class="text-lg font-bold text-gray-900">Keranjang Belanja</h3><button id="close-cart" class="w-8 h-8 rounded-full hover:bg-pink-100 flex items-center justify-center text-gray-700 focus-ring" aria-label="Tutup keranjang">
+     <svg class="w-5 h-5" viewbox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+     </svg></button>
+   </div>
+   <div id="cart-items" class="flex-1 overflow-y-auto p-4 space-y-3 scroll-smooth-custom"></div>
+   <div class="border-t-2 border-pink-200 p-4 bg-gradient-to-r from-pink-50 to-white space-y-3">
+    <div class="flex justify-between items-center text-sm"><span class="font-semibold text-gray-900">Total</span> <span id="cart-total" class="text-lg font-bold text-pink-600">Rp0</span>
+    </div><button id="checkout-button" class="w-full px-4 py-3 rounded-full bg-gradient-to-r from-pink-600 to-pink-500 hover:from-pink-700 hover:to-pink-600 text-white font-semibold shadow-lg transition-all focus-ring"> Checkout Sekarang </button>
+   </div>
+  </div><!-- Overlay for side cart -->
+  <div id="cart-overlay" class="fixed inset-0 bg-black/50 z-30 hidden"></div><!-- SCRIPTS -->
+  <script>
+    // Data produk dengan foto kamu
+    const products = [
+      {
+        id: "p1",
+        name: "Velvet Kiss Lip Cream",
+        category: "Lipstik",
+        price: 89000,
+        rating: 4.8,
+        shortDesc: "Lip cream lembut dengan hasil velvet matte yang nyaman dipakai sepanjang hari.",
+        fullDesc: "Velvet Kiss Lip Cream menghadirkan pigmen intens dengan tekstur ringan yang hampir tidak terasa di bibir. Diperkaya dengan vitamin E dan minyak jojoba untuk menjaga kelembapan bibir, sekaligus memberikan tampilan velvet matte yang halus tanpa membuat bibir terasa kering atau pecah-pecah.",
+        ingredients: ["Vitamin E", "Minyak Jojoba", "Shea Butter"],
+        skinFor: "Semua jenis kulit, aman untuk bibir kering.",
+        popular: true,
+        imageUrl: "https://i.ibb.co.com/d0DgtF7W/Velvet-Kiss-Lip-Cream.jpg"
+      },
+      {
+        id: "p2",
+        name: "Glow Serum Foundation",
+        category: "Foundation",
+        price: 149000,
+        rating: 4.9,
+        shortDesc: "Foundation ringan dengan finish dewy dan efek blur pori.",
+        fullDesc: "Glow Serum Foundation menggabungkan coverage ringan-menengah dengan skincare ingredients seperti niacinamide dan hyaluronic acid. Formula mudah dibaurkan, menyatu dengan kulit, dan memberikan efek kulit sehat bercahaya tanpa terasa berat.",
+        ingredients: ["Niacinamide", "Hyaluronic Acid", "Squalane"],
+        skinFor: "Kulit kering hingga kombinasi yang ingin tampilan dewy.",
+        popular: true,
+        imageUrl: "https://i.ibb.co.com/NnTM30yL/glow-serum-fondation.jpg"
+      },
+      {
+        id: "p3",
+        name: "Soft Matte Stay Foundation",
+        category: "Foundation",
+        price: 155000,
+        rating: 4.7,
+        shortDesc: "Foundation matte yang mengontrol minyak hingga 12 jam.",
+        fullDesc: "Soft Matte Stay Foundation dirancang untuk kulit berminyak dan kombinasi. Dengan oil-control complex, foundation ini membantu mengurangi kilap di area T-zone tanpa membuat kulit terasa ketarik. Hasil akhir soft-matte yang tetap terlihat seperti kulit asli.",
+        ingredients: ["Silica Microspheres", "Green Tea Extract"],
+        skinFor: "Kulit berminyak dan kombinasi.",
+        popular: false,
+        imageUrl: "https://i.ibb.co.com/tMnV3ZmM/soft-mattte-stay-fondation.jpg"
+      },
+      {
+        id: "p4",
+        name: "Dreamy Glow Highlighter Palette",
+        category: "Eyeshadow",
+        price: 129000,
+        rating: 4.6,
+        shortDesc: "Palet highlighter multi-tone dengan efek glass skin.",
+        fullDesc: "Dreamy Glow Highlighter Palette memiliki 4 shade yang bisa dipakai sebagai highlighter, topper eyeshadow, atau body shimmer. Partikel shimmer halus memantulkan cahaya dengan lembut sehingga aman digunakan baik untuk siang maupun malam.",
+        ingredients: ["Mica Halus", "Vitamin E"],
+        skinFor: "Semua jenis kulit, termasuk sensitif.",
+        popular: true,
+        imageUrl: "https://i.ibb.co.com/5WNBnXMw/Dreamy-Glow-Highlighter-Palette.jpg"
+      },
+      {
+        id: "p5",
+        name: "Everyday Nude Lipstick",
+        category: "Lipstik",
+        price: 79000,
+        rating: 4.5,
+        shortDesc: "Lipstik nude ringan dengan hasil satin yang natural.",
+        fullDesc: "Everyday Nude Lipstick dirancang untuk dipakai sehari-hari dengan warna nude yang tidak membuat wajah pucat. Teksturnya creamy dengan hasil satin yang lembut dan tidak mudah menggumpal di garis bibir.",
+        ingredients: ["Minyak Almond", "Vitamin E"],
+        skinFor: "Semua warna kulit, ideal untuk tampilan natural.",
+        popular: false,
+        imageUrl: "https://i.ibb.co.com/1fMCWd8R/Everyday-Nude-Lipstick.jpg"
+      },
+      {
+        id: "p6",
+        name: "Midnight Muse Eyeshadow Quad",
+        category: "Eyeshadow",
+        price: 115000,
+        rating: 4.8,
+        shortDesc: "Palet 4 warna dengan kombinasi matte dan shimmer.",
+        fullDesc: "Midnight Muse Eyeshadow Quad menghadirkan 2 shade matte dan 2 shade shimmer yang mudah dibaurkan. Pigmentasi tinggi namun tetap mudah dikontrol, cocok untuk tampilan harian hingga glam malam hari.",
+        ingredients: ["Mica", "Vitamin E"],
+        skinFor: "Semua jenis kulit, aman untuk kelopak sensitif.",
+        popular: true,
+        imageUrl: "https://i.ibb.co.com/39PR979J/Midnight-Muse-Eyeshadow-Quad.jpg"
+      },
+      {
+        id: "p7",
+        name: "Blur & Set Loose Powder",
+        category: "Foundation",
+        price: 99000,
+        rating: 4.4,
+        shortDesc: "Bedak tabur halus untuk kunci makeup seharian.",
+        fullDesc: "Blur & Set Loose Powder memiliki partikel mikro yang membantu menyamarkan pori dan garis halus. Formula ringan ini dapat digunakan untuk baking atau set tipis-tipis di seluruh wajah tanpa memberi efek cakey.",
+        ingredients: ["Silica", "Rice Powder"],
+        skinFor: "Kulit berminyak hingga kombinasi.",
+        popular: false,
+        imageUrl: "https://i.ibb.co.com/xqLHKXwm/Blur-Set-Loose-Powder.jpg"
+      },
+      {
+        id: "p8",
+        name: "Cloud Tint Cream Blush",
+        category: "Lipstik",
+        price: 88000,
+        rating: 4.9,
+        shortDesc: "Blush krim dengan efek pipi merona alami seperti dari dalam kulit.",
+        fullDesc: "Cloud Tint Cream Blush hadir dengan tekstur mousse lembut yang mudah dibaurkan menggunakan jari. Finish-nya natural dan menyatu dengan kulit tanpa menggeser base makeup.",
+        ingredients: ["Shea Butter", "Vitamin E"],
+        skinFor: "Kulit kering hingga kombinasi.",
+        popular: true,
+        imageUrl: "https://i.ibb.co.com/0yvWzT7z/Cloud-Tint-Cream-Blush.jpg"
+      },
+      {
+        id: "p9",
+        name: "Precision Liner Pen",
+        category: "Eyeshadow",
+        price: 76000,
+        rating: 4.3,
+        shortDesc: "Eyeliner pen hitam pekat dengan ujung runcing presisi.",
+        fullDesc: "Precision Liner Pen memiliki ujung brush tip yang fleksibel dan mudah dikendalikan, cocok untuk pemula maupun profesional. Tahan lama, smudge-proof, namun tetap mudah dibersihkan.",
+        ingredients: ["Carbon Black", "Aloe Vera Extract"],
+        skinFor: "Semua jenis kulit, termasuk area mata sensitif.",
+        popular: false,
+        imageUrl: "https://i.ibb.co.com/jCmPMj3/Precision-Liner-Pen.jpg"
+      },
+      {
+        id: "p10",
+        name: "Hydra Balm Lip Treatment",
+        category: "Lipstik",
+        price: 69000,
+        rating: 4.7,
+        shortDesc: "Lip balm pelembap dengan sedikit tint warna sehat.",
+        fullDesc: "Hydra Balm Lip Treatment mengandung campuran minyak alami yang membantu melembapkan bibir, menghaluskan tekstur, dan memberi tint warna lembut yang cocok untuk pemakaian sehari-hari tanpa makeup berat.",
+        ingredients: ["Beeswax", "Coconut Oil", "Vitamin E"],
+        skinFor: "Bibir kering, pecah-pecah, atau sensitif.",
+        popular: true,
+        imageUrl: "https://i.ibb.co.com/W4CjXCpR/Hydra-Balm-Lip-Treatment.jpg"
+      }
+    ];
+
+    // Render produk dengan foto kamu
+    function renderProducts(filter = "Semua") {
+      const productGrid = document.getElementById("product-grid");
+      if (!productGrid) return;
+      
+      productGrid.innerHTML = "";
+      const fragment = document.createDocumentFragment();
+
+      const filtered = products.filter(p => {
+        if (filter === "Semua") return true;
+        if (filter === "Terlaris") return p.popular;
+        return p.category === filter;
+      });
+
+      filtered.forEach(product => {
+        const card = document.createElement("article");
+        card.className = "rounded-2xl bg-white border-2 border-pink-200 flex flex-col overflow-hidden hover:border-pink-400 hover:shadow-xl transition-all";
+
+        const imgWrapper = document.createElement("div");
+        imgWrapper.className = "relative aspect-[4/5] bg-gradient-to-br from-pink-50 to-white flex items-center justify-center overflow-hidden";
+
+        // Render gambar produk kamu
+        if (product.imageUrl) {
+          const imgEl = document.createElement("img");
+          imgEl.src = product.imageUrl;
+          imgEl.alt = product.name;
+          imgEl.className = "w-full h-full object-cover";
+          imgEl.onerror = function() {
+            this.style.display = 'none';
+            imgWrapper.innerHTML = '<span class="text-4xl">💄</span>';
+          };
+          imgWrapper.appendChild(imgEl);
+        } else {
+          imgWrapper.innerHTML = '<span class="text-4xl">💄</span>';
+        }
+
+        const badge = document.createElement("span");
+        badge.className = "absolute top-2 left-2 text-[10px] px-2 py-0.5 rounded-full bg-pink-600 text-white border border-pink-400 font-medium shadow-sm";
+        badge.textContent = product.category;
+        imgWrapper.appendChild(badge);
+
+        if (product.popular) {
+          const hot = document.createElement("span");
+          hot.className = "absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-full bg-amber-400 text-black font-semibold shadow-sm";
+          hot.textContent = "⭐ Terlaris";
+          imgWrapper.appendChild(hot);
+        }
+
+        const body = document.createElement("div");
+        body.className = "flex-1 flex flex-col p-3 gap-1.5 bg-white";
+
+        const nameEl = document.createElement("h3");
+        nameEl.className = "text-xs md:text-sm font-semibold text-gray-900 line-clamp-2";
+        nameEl.textContent = product.name;
+
+        const priceEl = document.createElement("p");
+        priceEl.className = "text-xs font-semibold text-pink-600";
+        priceEl.textContent = formatRupiah(product.price);
+
+        const ratingEl = document.createElement("div");
+        ratingEl.className = "flex items-center gap-1 text-[10px] text-amber-500";
+        ratingEl.innerHTML = "<span>★★★★★</span><span class='text-gray-600'>" + product.rating.toFixed(1) + "</span>";
+
+        const descEl = document.createElement("p");
+        descEl.className = "text-[11px] text-gray-600 overflow-hidden text-ellipsis whitespace-nowrap";
+        descEl.textContent = product.shortDesc;
+
+        const actionsRow = document.createElement("div");
+        actionsRow.className = "mt-1 flex items-center justify-between gap-2";
+
+        const btnBuy = document.createElement("button");
+        btnBuy.className = "flex-1 inline-flex items-center justify-center px-2.5 py-1.5 rounded-full bg-gradient-to-r from-pink-600 to-pink-500 hover:from-pink-700 hover:to-pink-600 text-[11px] font-semibold text-white focus-ring shadow-sm";
+        btnBuy.textContent = "Beli";
+        btnBuy.setAttribute("data-action", "buy-now");
+        btnBuy.setAttribute("data-product-id", product.id);
+
+        const btnAdd = document.createElement("button");
+        btnAdd.className = "inline-flex items-center justify-center px-2 py-1 rounded-full bg-pink-50 border-2 border-pink-300 text-[11px] text-pink-700 hover:bg-pink-100 focus-ring font-medium";
+        btnAdd.textContent = "+ Keranjang";
+        btnAdd.setAttribute("data-action", "add-to-cart");
+        btnAdd.setAttribute("data-product-id", product.id);
+
+        actionsRow.appendChild(btnAdd);
+        actionsRow.appendChild(btnBuy);
+
+        const linkDesc = document.createElement("button");
+        linkDesc.className = "mt-1 text-[11px] text-pink-600 hover:text-pink-700 underline decoration-dotted text-left focus-ring font-medium";
+        linkDesc.textContent = "Lihat detail produk →";
+        linkDesc.setAttribute("data-action", "open-desc");
+        linkDesc.setAttribute("data-product-id", product.id);
+
+        body.appendChild(nameEl);
+        body.appendChild(priceEl);
+        body.appendChild(ratingEl);
+        body.appendChild(descEl);
+        body.appendChild(actionsRow);
+        body.appendChild(linkDesc);
+
+        card.appendChild(imgWrapper);
+        card.appendChild(body);
+
+        fragment.appendChild(card);
+      });
+
+      productGrid.appendChild(fragment);
+    }
+
+    function formatRupiah(num) {
+      return "Rp" + num.toLocaleString("id-ID");
+    }
+
+    // State management
+    let cart = [];
+    let currentUser = null;
+    let orders = [];
+    let currentView = "beranda";
+
+    // Update cart badge & side cart
+    function updateCartBadge() {
+      const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+      document.getElementById("cart-count-badge").textContent = count;
+      document.getElementById("cart-count-badge-mobile").textContent = count;
+      renderSideCart();
+    }
+
+    // Render side cart
+    function renderSideCart() {
+      const cartItems = document.getElementById("cart-items");
+      const cartTotal = document.getElementById("cart-total");
+      
+      if (cart.length === 0) {
+        cartItems.innerHTML = `
+          <div class="flex flex-col items-center justify-center h-full text-center py-12">
+            <div class="text-6xl mb-4">🛍️</div>
+            <p class="text-sm text-gray-600">Keranjang masih kosong</p>
+            <p class="text-xs text-gray-500 mt-1">Yuk mulai belanja!</p>
+          </div>
+        `;
+        cartTotal.textContent = "Rp0";
+        return;
+      }
+
+      const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+      cartTotal.textContent = formatRupiah(total);
+
+      cartItems.innerHTML = cart.map(item => `
+        <div class="flex gap-3 p-3 bg-gradient-to-r from-pink-50 to-white rounded-xl border border-pink-200">
+          <div class="w-16 h-16 bg-gradient-to-br from-pink-100 to-white rounded-lg overflow-hidden flex-shrink-0 border border-pink-200">
+            ${item.imageUrl ? `<img src="${item.imageUrl}" alt="${item.name}" class="w-full h-full object-cover">` : '<div class="w-full h-full flex items-center justify-center text-2xl">💄</div>'}
+          </div>
+          <div class="flex-1 min-w-0">
+            <h4 class="text-sm font-semibold text-gray-900 truncate">${item.name}</h4>
+            <p class="text-xs text-pink-600 font-semibold">${formatRupiah(item.price)}</p>
+            <div class="flex items-center gap-2 mt-1">
+              <button class="w-6 h-6 rounded-full bg-white border-2 border-pink-300 text-pink-600 text-xs hover:bg-pink-50 focus-ring" onclick="updateCartQuantity('${item.id}', -1)">���</button>
+              <span class="text-xs font-medium text-gray-900">${item.quantity}</span>
+              <button class="w-6 h-6 rounded-full bg-white border-2 border-pink-300 text-pink-600 text-xs hover:bg-pink-50 focus-ring" onclick="updateCartQuantity('${item.id}', 1)">+</button>
+              <button class="ml-auto text-xs text-red-600 hover:text-red-700 font-medium focus-ring" onclick="removeFromCart('${item.id}')">Hapus</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // Open/close side cart
+    function openSideCart() {
+      document.getElementById("side-cart").classList.remove("translate-x-full");
+      document.getElementById("cart-overlay").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeSideCart() {
+      document.getElementById("side-cart").classList.add("translate-x-full");
+      document.getElementById("cart-overlay").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    // Add to cart
+    function addToCart(productId) {
+      const product = products.find(p => p.id === productId);
+      if (!product) return;
+
+      const existing = cart.find(item => item.id === productId);
+      if (existing) {
+        existing.quantity++;
+      } else {
+        cart.push({ ...product, quantity: 1 });
+      }
+      updateCartBadge();
+      showToast(`${product.name} ditambahkan ke keranjang!`);
+      openSideCart();
+    }
+
+    // Show toast notification
+    function showToast(message) {
+      const toast = document.createElement("div");
+      toast.className = "fixed bottom-4 right-4 bg-gradient-to-r from-gray-900 to-gray-800 text-white px-4 py-3 rounded-xl shadow-2xl z-50 text-sm border border-gray-700";
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    // Open product detail modal
+    function openProductDetail(productId) {
+      const product = products.find(p => p.id === productId);
+      if (!product) return;
+
+      const modal = document.createElement("div");
+      modal.className = "fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4";
+      modal.innerHTML = `
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto scroll-smooth-custom shadow-2xl">
+          <div class="sticky top-0 bg-gradient-to-r from-pink-50 to-white border-b-2 border-pink-200 px-4 py-3 flex items-center justify-between">
+            <h3 class="font-semibold text-gray-900">Detail Produk</h3>
+            <button class="close-modal w-8 h-8 rounded-full hover:bg-pink-100 flex items-center justify-center focus-ring">
+              <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="currentColor" d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+            </button>
+          </div>
+          <div class="p-4 space-y-4">
+            <div class="aspect-square bg-gradient-to-br from-pink-50 to-white rounded-xl overflow-hidden border-2 border-pink-200">
+              ${product.imageUrl ? `<img src="${product.imageUrl}" alt="${product.name}" class="w-full h-full object-cover">` : '<div class="w-full h-full flex items-center justify-center text-6xl">💄</div>'}
+            </div>
+            <div>
+              <h2 class="text-xl font-bold text-gray-900">${product.name}</h2>
+              <p class="text-lg font-semibold text-pink-600 mt-1">${formatRupiah(product.price)}</p>
+              <div class="flex items-center gap-2 mt-2 text-sm">
+                <span class="px-2 py-1 rounded-full bg-pink-100 text-pink-700 border border-pink-300 font-medium">${product.category}</span>
+                <span class="text-amber-500 font-medium">★★★★★ ${product.rating}</span>
+              </div>
+            </div>
+            <div>
+              <h4 class="font-semibold text-gray-900 mb-1">Deskripsi</h4>
+              <p class="text-sm text-gray-700">${product.fullDesc}</p>
+            </div>
+            <div>
+              <h4 class="font-semibold text-gray-900 mb-1">Ingredients</h4>
+              <p class="text-sm text-gray-700">${product.ingredients.join(", ")}</p>
+            </div>
+            <div>
+              <h4 class="font-semibold text-gray-900 mb-1">Cocok untuk</h4>
+              <p class="text-sm text-gray-700">${product.skinFor}</p>
+            </div>
+            <div class="flex gap-2">
+              <button class="flex-1 px-4 py-2.5 rounded-full bg-pink-50 border-2 border-pink-300 text-sm font-semibold text-pink-700 hover:bg-pink-100 focus-ring" onclick="addToCart('${product.id}'); this.closest('.fixed').remove();">+ Keranjang</button>
+              <button class="flex-1 px-4 py-2.5 rounded-full bg-gradient-to-r from-pink-600 to-pink-500 hover:from-pink-700 hover:to-pink-600 text-white text-sm font-semibold shadow-lg focus-ring" onclick="buyNow('${product.id}'); this.closest('.fixed').remove();">Beli Sekarang</button>
+            </div>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      modal.querySelector(".close-modal").onclick = () => modal.remove();
+      modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+    }
+
+    // Buy now
+    function buyNow(productId) {
+      addToCart(productId);
+      closeSideCart();
+      showCheckout();
+    }
+
+    // Show checkout
+    function showCheckout() {
+      if (cart.length === 0) {
+        showToast("Keranjang masih kosong!");
+        return;
+      }
+      closeSideCart();
+      navigateTo("checkout");
+    }
+
+    // Navigate between sections
+    function navigateTo(section) {
+      currentView = section;
+      document.querySelectorAll("[id^='section-']").forEach(el => el.classList.add("hidden"));
+      const target = document.getElementById(`section-${section}`);
+      if (target) target.classList.remove("hidden");
+
+      // Update nav visibility
+      if (currentUser || orders.length > 0) {
+        document.getElementById("nav-tracking-desktop").classList.remove("hidden");
+        document.getElementById("nav-tracking-mobile").classList.remove("hidden");
+        document.getElementById("nav-profil-desktop").classList.remove("hidden");
+        document.getElementById("nav-profil-mobile").classList.remove("hidden");
+      }
+
+      // Render sections
+      if (section === "checkout") renderCheckout();
+      if (section === "tracking") renderTracking();
+      if (section === "profil") renderProfile();
+    }
+
+    // Render checkout
+    function renderCheckout() {
+      const section = document.getElementById("section-checkout");
+      if (!section) return;
+
+      const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+      
+      let cartHTML = cart.map(item => `
+        <div class="flex gap-3 p-3 bg-gradient-to-r from-pink-50 to-white rounded-xl border border-pink-200">
+          <div class="w-16 h-16 bg-gradient-to-br from-pink-100 to-white rounded-lg overflow-hidden flex-shrink-0 border border-pink-200">
+            ${item.imageUrl ? `<img src="${item.imageUrl}" alt="${item.name}" class="w-full h-full object-cover">` : '<div class="w-full h-full flex items-center justify-center text-2xl">💄</div>'}
+          </div>
+          <div class="flex-1 min-w-0">
+            <h4 class="text-sm font-semibold text-gray-900 truncate">${item.name}</h4>
+            <p class="text-xs text-pink-600 font-semibold">${formatRupiah(item.price)}</p>
+            <div class="flex items-center gap-2 mt-1">
+              <button class="w-6 h-6 rounded-full bg-white border-2 border-pink-300 text-pink-600 text-xs hover:bg-pink-50 focus-ring" onclick="updateCartQuantity('${item.id}', -1)">−</button>
+              <span class="text-xs font-medium text-gray-900">${item.quantity}</span>
+              <button class="w-6 h-6 rounded-full bg-white border-2 border-pink-300 text-pink-600 text-xs hover:bg-pink-50 focus-ring" onclick="updateCartQuantity('${item.id}', 1)">+</button>
+              <button class="ml-auto text-xs text-red-600 hover:text-red-700 font-medium focus-ring" onclick="removeFromCart('${item.id}')">Hapus</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      section.innerHTML = `
+        <div class="max-w-3xl mx-auto space-y-6">
+          <div class="flex items-center justify-between">
+            <h2 class="text-2xl font-bold text-gray-900">Checkout</h2>
+            <button onclick="navigateTo('produk')" class="text-sm text-pink-600 hover:text-pink-700 font-medium focus-ring">← Kembali Belanja</button>
+          </div>
+
+          <div class="bg-white border-2 border-pink-200 rounded-2xl p-4 space-y-3 shadow-sm">
+            <h3 class="font-semibold text-gray-900">Keranjang Belanja</h3>
+            ${cartHTML}
+            <div class="pt-3 border-t-2 border-pink-200 flex justify-between items-center">
+              <span class="font-semibold text-gray-900">Total</span>
+              <span class="text-lg font-bold text-pink-600">${formatRupiah(total)}</span>
+            </div>
+          </div>
+
+          <form id="checkout-form" class="bg-white border-2 border-pink-200 rounded-2xl p-4 space-y-4 shadow-sm">
+            <h3 class="font-semibold text-gray-900">Informasi Pengiriman</h3>
+            <div>
+              <label for="checkout-name" class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap</label>
+              <input type="text" id="checkout-name" required class="w-full px-3 py-2 border-2 border-pink-200 rounded-lg focus:border-pink-500 focus:outline-none text-sm">
+            </div>
+            <div>
+              <label for="checkout-phone" class="block text-sm font-medium text-gray-700 mb-1">Nomor Telepon</label>
+              <input type="tel" id="checkout-phone" required class="w-full px-3 py-2 border-2 border-pink-200 rounded-lg focus:border-pink-500 focus:outline-none text-sm">
+            </div>
+            <div>
+              <label for="checkout-address" class="block text-sm font-medium text-gray-700 mb-1">Alamat Lengkap</label>
+              <textarea id="checkout-address" required rows="3" class="w-full px-3 py-2 border-2 border-pink-200 rounded-lg focus:border-pink-500 focus:outline-none text-sm"></textarea>
+            </div>
+            <button type="submit" class="w-full px-4 py-3 rounded-full bg-gradient-to-r from-pink-600 to-pink-500 hover:from-pink-700 hover:to-pink-600 text-white font-semibold shadow-lg focus-ring">
+              Proses Pesanan (${formatRupiah(total)})
+            </button>
+          </form>
+        </div>
+      `;
+
+      document.getElementById("checkout-form").onsubmit = (e) => {
+        e.preventDefault();
+        processOrder();
+      };
+    }
+
+    // Update cart quantity
+    window.updateCartQuantity = function(productId, change) {
+      const item = cart.find(i => i.id === productId);
+      if (!item) return;
+      item.quantity += change;
+      if (item.quantity <= 0) {
+        removeFromCart(productId);
+      } else {
+        updateCartBadge();
+        if (currentView === "checkout") renderCheckout();
+      }
+    };
+
+    // Remove from cart
+    window.removeFromCart = function(productId) {
+      cart = cart.filter(i => i.id !== productId);
+      updateCartBadge();
+      if (currentView === "checkout") {
+        if (cart.length === 0) {
+          navigateTo("produk");
+        } else {
+          renderCheckout();
+        }
+      }
+    };
+
+    // Process order
+    function processOrder() {
+      const name = document.getElementById("checkout-name").value;
+      const phone = document.getElementById("checkout-phone").value;
+      const address = document.getElementById("checkout-address").value;
+
+      const order = {
+        id: "ORD" + Date.now(),
+        items: [...cart],
+        total: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0),
+        customer: { name, phone, address },
+        status: "Pesanan Diterima",
+        statusHistory: [
+          { status: "Pesanan Diterima", time: new Date().toLocaleString("id-ID"), active: true },
+          { status: "Sedang Dikemas", time: "-", active: false },
+          { status: "Dalam Pengiriman", time: "-", active: false },
+          { status: "Pesanan Tiba", time: "-", active: false }
+        ],
+        date: new Date().toLocaleDateString("id-ID"),
+        courier: "JNE Regular"
+      };
+
+      orders.push(order);
+      
+      // Simulate order progress
+      setTimeout(() => {
+        order.status = "Sedang Dikemas";
+        order.statusHistory[1].active = true;
+        order.statusHistory[1].time = new Date().toLocaleString("id-ID");
+        order.statusHistory[0].active = false;
+      }, 5000);
+
+      setTimeout(() => {
+        order.status = "Dalam Pengiriman";
+        order.statusHistory[2].active = true;
+        order.statusHistory[2].time = new Date().toLocaleString("id-ID");
+        order.statusHistory[1].active = false;
+      }, 10000);
+
+      cart = [];
+      updateCartBadge();
+
+      showToast("Pesanan berhasil! Cek status di Lacak Pesanan");
+      navigateTo("tracking");
+    }
+
+    // Render tracking
+    function renderTracking() {
+      const section = document.getElementById("section-tracking");
+      if (!section) return;
+
+      if (orders.length === 0) {
+        section.innerHTML = `
+          <div class="max-w-2xl mx-auto text-center py-12">
+            <div class="text-6xl mb-4">📦</div>
+            <h2 class="text-xl font-bold text-gray-900 mb-2">Belum Ada Pesanan</h2>
+            <p class="text-sm text-gray-600 mb-4">Mulai belanja untuk melihat status pesanan kamu</p>
+            <button onclick="navigateTo('produk')" class="px-4 py-2 rounded-full bg-gradient-to-r from-pink-600 to-pink-500 hover:from-pink-700 hover:to-pink-600 text-white text-sm font-semibold shadow-lg focus-ring">Belanja Sekarang</button>
+          </div>
+        `;
+        return;
+      }
+
+      const ordersHTML = orders.map(order => {
+        const timelineHTML = order.statusHistory.map((item, idx) => `
+          <div class="timeline-item">
+            <div class="timeline-dot ${item.active ? 'active' : (item.time !== '-' ? 'completed' : 'pending')}">
+              ${item.time !== '-' ? '<span class="text-white text-xs">✓</span>' : ''}
+            </div>
+            <div class="ml-2">
+              <p class="text-sm font-semibold ${item.active ? 'text-pink-600' : 'text-gray-900'}">${item.status}</p>
+              <p class="text-xs text-gray-600">${item.time}</p>
+            </div>
+          </div>
+        `).join("");
+
+        return `
+          <div class="bg-white border-2 border-pink-200 rounded-2xl p-4 space-y-4 shadow-sm">
+            <div class="flex justify-between items-start">
+              <div>
+                <h3 class="font-semibold text-gray-900">${order.id}</h3>
+                <p class="text-xs text-gray-600">${order.date} • ${order.courier}</p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-gradient-to-r from-pink-100 to-pink-50 text-pink-700 text-xs font-semibold border border-pink-300">${order.status}</span>
+            </div>
+            
+            <div class="bg-gradient-to-r from-pink-50 to-white p-4 rounded-xl border border-pink-200">
+              <h4 class="text-sm font-semibold text-gray-900 mb-3">Status Pengiriman</h4>
+              <div class="space-y-4">
+                ${timelineHTML}
+              </div>
+            </div>
+
+            <div class="text-sm text-gray-700 space-y-1">
+              <p><strong>Nama:</strong> ${order.customer.name}</p>
+              <p><strong>Telepon:</strong> ${order.customer.phone}</p>
+              <p><strong>Alamat:</strong> ${order.customer.address}</p>
+              <p><strong>Total:</strong> <span class="text-pink-600 font-semibold">${formatRupiah(order.total)}</span></p>
+            </div>
+            
+            <div class="pt-3 border-t-2 border-pink-200">
+              <p class="text-xs text-gray-600 font-semibold mb-2">Item Pesanan:</p>
+              ${order.items.map(item => `<p class="text-xs text-gray-700">• ${item.name} (${item.quantity}x) - ${formatRupiah(item.price * item.quantity)}</p>`).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      section.innerHTML = `
+        <div class="max-w-2xl mx-auto space-y-4">
+          <h2 class="text-2xl font-bold text-gray-900">Lacak Pesanan</h2>
+          ${ordersHTML}
+        </div>
+      `;
+    }
+
+    // Render profile
+    function renderProfile() {
+      const section = document.getElementById("section-profil");
+      if (!section) return;
+
+      if (!currentUser) {
+        section.innerHTML = `
+          <div class="max-w-md mx-auto">
+            <div class="bg-white border-2 border-pink-200 rounded-2xl p-6 shadow-sm">
+              <h2 class="text-xl font-bold text-gray-900 mb-4">Masuk / Daftar</h2>
+              <form id="login-form" class="space-y-4">
+                <div>
+                  <label for="login-name" class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap</label>
+                  <input type="text" id="login-name" required class="w-full px-3 py-2 border-2 border-pink-200 rounded-lg focus:border-pink-500 focus:outline-none text-sm">
+                </div>
+                <div>
+                  <label for="login-email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                  <input type="email" id="login-email" required class="w-full px-3 py-2 border-2 border-pink-200 rounded-lg focus:border-pink-500 focus:outline-none text-sm">
+                </div>
+                <button type="submit" class="w-full px-4 py-3 rounded-full bg-gradient-to-r from-pink-600 to-pink-500 hover:from-pink-700 hover:to-pink-600 text-white font-semibold shadow-lg focus-ring">
+                  Masuk
+                </button>
+              </form>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("login-form").onsubmit = (e) => {
+          e.preventDefault();
+          const name = document.getElementById("login-name").value;
+          const email = document.getElementById("login-email").value;
+          currentUser = { name, email };
+          document.getElementById("profile-label").textContent = name.split(" ")[0];
+          showToast(`Selamat datang, ${name}!`);
+          renderProfile();
+        };
+        return;
+      }
+
+      section.innerHTML = `
+        <div class="max-w-2xl mx-auto space-y-6">
+          <h2 class="text-2xl font-bold text-gray-900">Profil Saya</h2>
+          <div class="bg-white border-2 border-pink-200 rounded-2xl p-6 text-center shadow-sm">
+            <div class="w-20 h-20 rounded-full bg-gradient-to-br from-pink-400 to-pink-500 border-4 border-pink-200 flex items-center justify-center mx-auto mb-4 shadow-lg">
+              <span class="text-2xl font-bold text-white">${currentUser.name.charAt(0)}</span>
+            </div>
+            <h3 class="text-lg font-semibold text-gray-900 mb-1">${currentUser.name}</h3>
+            <p class="text-sm text-gray-600 mb-4">${currentUser.email}</p>
+            <div class="grid grid-cols-2 gap-4 text-sm mb-4">
+              <div class="p-3 bg-gradient-to-br from-pink-50 to-white rounded-xl border border-pink-200">
+                <p class="text-gray-600">Total Pesanan</p>
+                <p class="text-xl font-bold text-gray-900">${orders.length}</p>
+              </div>
+              <div class="p-3 bg-gradient-to-br from-pink-50 to-white rounded-xl border border-pink-200">
+                <p class="text-gray-600">Poin Reward</p>
+                <p class="text-xl font-bold text-pink-600">${orders.length * 100}</p>
+              </div>
+            </div>
+            <button onclick="logout()" class="px-4 py-2 rounded-full border-2 border-pink-300 text-sm font-medium text-pink-700 hover:bg-pink-50 focus-ring">
+              Keluar
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // Logout
+    window.logout = function() {
+      currentUser = null;
+      document.getElementById("profile-label").textContent = "Masuk / Daftar";
+      showToast("Berhasil keluar");
+      navigateTo("beranda");
+    };
+
+    // Filter products
+    document.addEventListener("click", (e) => {
+      if (e.target.matches(".filter-pill")) {
+        document.querySelectorAll(".filter-pill").forEach(btn => {
+          btn.classList.remove("bg-pink-600", "text-white", "border-pink-600");
+          btn.classList.add("border-gray-300", "text-gray-700");
+        });
+        e.target.classList.add("bg-pink-600", "text-white", "border-pink-600");
+        e.target.classList.remove("border-gray-300", "text-gray-700");
+        renderProducts(e.target.dataset.filter);
+      }
+
+      if (e.target.matches("[data-action='add-to-cart']")) {
+        addToCart(e.target.dataset.productId);
+      }
+
+      if (e.target.matches("[data-action='buy-now']")) {
+        buyNow(e.target.dataset.productId);
+      }
+
+      if (e.target.matches("[data-action='open-desc']")) {
+        openProductDetail(e.target.dataset.productId);
+      }
+
+      if (e.target.matches(".nav-link")) {
+        navigateTo(e.target.dataset.nav);
+      }
+    });
+
+    // Cart buttons
+    document.getElementById("cart-button").onclick = openSideCart;
+    document.getElementById("cart-button-mobile").onclick = openSideCart;
+    document.getElementById("close-cart").onclick = closeSideCart;
+    document.getElementById("cart-overlay").onclick = closeSideCart;
+    document.getElementById("checkout-button").onclick = showCheckout;
+
+    // Profile buttons
+    document.getElementById("profile-button").onclick = () => navigateTo("profil");
+    document.getElementById("profile-button-mobile").onclick = () => navigateTo("profil");
+
+    // Mobile menu toggle
+    document.getElementById("mobile-menu-toggle").onclick = () => {
+      const menu = document.getElementById("mobile-menu");
+      const iconOpen = document.getElementById("mobile-menu-icon-open");
+      const iconClose = document.getElementById("mobile-menu-icon-close");
+      menu.classList.toggle("hidden");
+      iconOpen.classList.toggle("hidden");
+      iconClose.classList.toggle("hidden");
+    };
+
+    // Store user analysis data
+    let userAnalysis = null;
+
+    // Generate personalized recommendations based on analysis
+    function generateRecommendations(data) {
+      const recommendations = {
+        foundation: [],
+        lipstik: [],
+        eyeshadow: [],
+        tips: []
+      };
+
+      // Foundation recommendations
+      if (data.skinType === "kering" || data.skinType === "normal") {
+        recommendations.foundation.push({
+          product: products.find(p => p.id === "p2"),
+          reason: "Formula hydrating dengan niacinamide & hyaluronic acid cocok untuk kulit kering. Finish dewy akan membuat kulitmu terlihat glowing!"
+        });
+      }
+      
+      if (data.skinType === "berminyak" || data.skinType === "kombinasi") {
+        recommendations.foundation.push({
+          product: products.find(p => p.id === "p3"),
+          reason: "Oil-control formula yang tahan 12 jam, perfect untuk kulit berminyak. Soft-matte finish tanpa terlihat cakey!"
+        });
+      }
+
+      // Lipstik recommendations based on skin tone & undertone
+      if (data.skinTone === "sawo-matang" || data.skinTone === "gelap") {
+        if (data.undertone === "warm") {
+          recommendations.lipstik.push({
+            product: products.find(p => p.id === "p1"),
+            reason: "Velvet matte dengan undertone warm yang bikin kulit sawo matang makin glowing! Warna berry & nude kecoklatan cocok banget."
+          });
+        }
+      }
+
+      if (data.skinTone === "terang" || data.skinTone === "sangat-terang") {
+        recommendations.lipstik.push({
+          product: products.find(p => p.id === "p5"),
+          reason: "Nude satin yang lembut, tidak membuat wajah pucat. Perfect untuk daily look!"
+        });
+      }
+
+      recommendations.lipstik.push({
+        product: products.find(p => p.id === "p10"),
+        reason: "Lip balm dengan tint warna sehat, cocok untuk semua warna kulit. Melembapkan sekaligus memberi warna natural!"
+      });
+
+      // Eyeshadow recommendations
+      if (data.makeupLevel === "pemula") {
+        recommendations.eyeshadow.push({
+          product: products.find(p => p.id === "p6"),
+          reason: "Palet 4 warna yang mudah dibaurkan, perfect untuk pemula! Ada panduan cara pakai di packaging."
+        });
+      } else {
+        recommendations.eyeshadow.push({
+          product: products.find(p => p.id === "p4"),
+          reason: "Multi-tone highlighter yang bisa jadi topper eyeshadow. Cocok untuk yang suka eksperimen!"
+        });
+      }
+
+      // Tips based on concerns
+      if (data.concerns.includes("jerawat")) {
+        recommendations.tips.push("💡 Gunakan primer yang oil-free sebelum foundation untuk hasil lebih smooth dan tahan lama.");
+      }
+      if (data.concerns.includes("pori")) {
+        recommendations.tips.push("💡 Aplikasikan foundation dengan beauty sponge untuk hasil lebih natural dan pori tersamarkan.");
+      }
+      if (data.concerns.includes("kusam")) {
+        recommendations.tips.push("💡 Tambahkan highlighter di high points wajah (tulang pipi, hidung, cupid's bow) untuk instant glow!");
+      }
+
+      // General tips based on makeup level
+      if (data.makeupLevel === "pemula") {
+        recommendations.tips.push("💡 Mulai dengan produk yang mudah diaplikasikan seperti cream blush dan lip tint.");
+        recommendations.tips.push("💡 Invest di brush set yang bagus - tools yang tepat bikin makeup jadi lebih mudah!");
+      }
+
+      return recommendations;
+    }
+
+    // Render analysis results
+    function renderAnalysisResults(data) {
+      const recommendations = generateRecommendations(data);
+      const content = document.getElementById("analysis-content");
+      
+      let html = `
+        <div class="bg-white rounded-xl p-4 border-2 border-pink-200">
+          <h4 class="font-semibold text-gray-900 mb-2">📋 Profil Kamu</h4>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div><span class="text-gray-600">Jenis Kulit:</span> <span class="font-medium text-gray-900">${data.skinType}</span></div>
+            <div><span class="text-gray-600">Warna Kulit:</span> <span class="font-medium text-gray-900">${data.skinTone}</span></div>
+            <div><span class="text-gray-600">Undertone:</span> <span class="font-medium text-gray-900">${data.undertone}</span></div>
+            <div><span class="text-gray-600">Level:</span> <span class="font-medium text-gray-900">${data.makeupLevel}</span></div>
+          </div>
+          ${data.concerns.length > 0 ? `<p class="text-xs text-gray-600 mt-2">Concern: ${data.concerns.join(", ")}</p>` : ''}
+        </div>
+      `;
+
+      // Foundation recommendations
+      if (recommendations.foundation.length > 0) {
+        html += `
+          <div class="bg-white rounded-xl p-4 border-2 border-pink-200">
+            <h4 class="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+              <span class="text-xl">🎨</span> Foundation Terbaik Untukmu
+            </h4>
+            ${recommendations.foundation.map(rec => `
+              <div class="flex gap-3 p-3 bg-gradient-to-r from-pink-50 to-white rounded-lg border border-pink-200 mb-2">
+                <div class="w-16 h-16 bg-gradient-to-br from-pink-100 to-white rounded-lg overflow-hidden flex-shrink-0">
+                  ${rec.product.imageUrl ? `<img src="${rec.product.imageUrl}" alt="${rec.product.name}" class="w-full h-full object-cover">` : '<div class="w-full h-full flex items-center justify-center text-2xl">💄</div>'}
+                </div>
+                <div class="flex-1 min-w-0">
+                  <h5 class="text-sm font-semibold text-gray-900">${rec.product.name}</h5>
+                  <p class="text-xs text-pink-600 font-semibold mb-1">${formatRupiah(rec.product.price)}</p>
+                  <p class="text-xs text-gray-700">${rec.reason}</p>
+                  <button onclick="addToCart('${rec.product.id}')" class="mt-2 text-xs px-3 py-1 rounded-full bg-pink-600 text-white hover:bg-pink-700 font-medium">+ Keranjang</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      // Lipstik recommendations
+      if (recommendations.lipstik.length > 0) {
+        html += `
+          <div class="bg-white rounded-xl p-4 border-2 border-pink-200">
+            <h4 class="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+              <span class="text-xl">💄</span> Lipstik yang Cocok
+            </h4>
+            ${recommendations.lipstik.map(rec => `
+              <div class="flex gap-3 p-3 bg-gradient-to-r from-pink-50 to-white rounded-lg border border-pink-200 mb-2">
+                <div class="w-16 h-16 bg-gradient-to-br from-pink-100 to-white rounded-lg overflow-hidden flex-shrink-0">
+                  ${rec.product.imageUrl ? `<img src="${rec.product.imageUrl}" alt="${rec.product.name}" class="w-full h-full object-cover">` : '<div class="w-full h-full flex items-center justify-center text-2xl">💄</div>'}
+                </div>
+                <div class="flex-1 min-w-0">
+                  <h5 class="text-sm font-semibold text-gray-900">${rec.product.name}</h5>
+                  <p class="text-xs text-pink-600 font-semibold mb-1">${formatRupiah(rec.product.price)}</p>
+                  <p class="text-xs text-gray-700">${rec.reason}</p>
+                  <button onclick="addToCart('${rec.product.id}')" class="mt-2 text-xs px-3 py-1 rounded-full bg-pink-600 text-white hover:bg-pink-700 font-medium">+ Keranjang</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      // Eyeshadow recommendations
+      if (recommendations.eyeshadow.length > 0) {
+        html += `
+          <div class="bg-white rounded-xl p-4 border-2 border-pink-200">
+            <h4 class="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+              <span class="text-xl">✨</span> Eyeshadow Pilihan
+            </h4>
+            ${recommendations.eyeshadow.map(rec => `
+              <div class="flex gap-3 p-3 bg-gradient-to-r from-pink-50 to-white rounded-lg border border-pink-200 mb-2">
+                <div class="w-16 h-16 bg-gradient-to-br from-pink-100 to-white rounded-lg overflow-hidden flex-shrink-0">
+                  ${rec.product.imageUrl ? `<img src="${rec.product.imageUrl}" alt="${rec.product.name}" class="w-full h-full object-cover">` : '<div class="w-full h-full flex items-center justify-center text-2xl">💄</div>'}
+                </div>
+                <div class="flex-1 min-w-0">
+                  <h5 class="text-sm font-semibold text-gray-900">${rec.product.name}</h5>
+                  <p class="text-xs text-pink-600 font-semibold mb-1">${formatRupiah(rec.product.price)}</p>
+                  <p class="text-xs text-gray-700">${rec.reason}</p>
+                  <button onclick="addToCart('${rec.product.id}')" class="mt-2 text-xs px-3 py-1 rounded-full bg-pink-600 text-white hover:bg-pink-700 font-medium">+ Keranjang</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      // Tips
+      if (recommendations.tips.length > 0) {
+        html += `
+          <div class="bg-gradient-to-r from-amber-50 to-white rounded-xl p-4 border-2 border-amber-200">
+            <h4 class="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+              <span class="text-xl">💡</span> Tips Khusus Untukmu
+            </h4>
+            <div class="space-y-2">
+              ${recommendations.tips.map(tip => `<p class="text-xs text-gray-700">${tip}</p>`).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      content.innerHTML = html;
+      
+      // Show results and chat interface
+      document.getElementById("face-analysis-form").classList.add("hidden");
+      document.getElementById("analysis-result").classList.remove("hidden");
+      document.getElementById("chat-interface").classList.remove("hidden");
+    }
+
+    // Reset analysis
+    window.resetAnalysis = function() {
+      userAnalysis = null;
+      document.getElementById("analysis-form").reset();
+      document.getElementById("face-analysis-form").classList.remove("hidden");
+      document.getElementById("analysis-result").classList.add("hidden");
+      document.getElementById("chat-interface").classList.add("hidden");
+      document.getElementById("chat-messages").innerHTML = "";
+    };
+
+    // Quick tips
+    window.showQuickTip = function(topic) {
+      const tips = {
+        "lipstik": "**Tips Memilih Lipstik:**\n\n1. **Undertone Warm**: Pilih nude kecoklatan, terracotta, coral\n2. **Undertone Cool**: Pilih pink, mauve, berry\n3. **Undertone Neutral**: Bebas pilih warna apa aja!\n\n**Test shade**: Coba di bibir langsung, bukan di tangan karena warna bisa beda! 💄",
+        "natural": "**Makeup Natural untuk Pemula:**\n\n1. Skincare dulu (moisturizer + sunscreen)\n2. Foundation/BB cream tipis merata\n3. Concealer di bawah mata & spot\n4. Bedak tabur tipis\n5. Blush cream di pipi\n6. Lip tint atau nude lipstik\n7. Mascara (optional)\n\nKunci: **BLEND BLEND BLEND!** ✨",
+        "foundation": "**Cara Pilih Foundation:**\n\n**Kulit Kering**: Dewy/luminous finish\n**Kulit Berminyak**: Matte/oil-control\n**Kulit Kombinasi**: Semi-matte atau satin\n\n**Test shade**: Di rahang/leher, bukan tangan!\n**Coverage**: Light untuk daily, medium-full untuk acara\n\nJangan lupa primer untuk hasil maksimal! 🎨"
+      };
+
+      if (!document.getElementById("chat-interface").classList.contains("hidden")) {
+        addChatMessage(tips[topic] || tips.lipstik, false);
+      } else {
+        showToast("Lakukan analisis wajah dulu untuk chat dengan AI!");
+      }
+    };
+
+    // AI Analyst responses (for chat after analysis)
+    function getAIResponse(question) {
+      const q = question.toLowerCase();
+      
+      if (q.includes("lipstik") || q.includes("lip")) {
+        return "Untuk lipstik, saya rekomendasikan **Velvet Kiss Lip Cream** atau **Everyday Nude Lipstick** dari koleksi kami. Warna-warna ini cocok untuk berbagai warna kulit. Tips: pilih lipstik dengan undertone yang sesuai dengan kulitmu untuk hasil yang lebih natural! 💄✨";
+      } else if (q.includes("foundation") || q.includes("base")) {
+        return "Foundation yang tepat tergantung jenis kulitmu! Untuk kulit kering, pilih **Glow Serum Foundation** dengan finish dewy. Kalau kulit berminyak, **Soft Matte Stay Foundation** cocok banget karena bisa kontrol minyak sampai 12 jam. Jangan lupa test shade di rahang ya! 🎨";
+      } else if (q.includes("pemula") || q.includes("natural") || q.includes("tips")) {
+        return "Tips makeup natural untuk pemula:\n\n1. Mulai dengan skincare yang baik\n2. Pakai foundation tipis-tipis aja\n3. Concealer di bawah mata & area berjerawat\n4. Bedak tabur tipis untuk set makeup\n5. Blush on di pipi untuk tampilan segar\n6. Lipstik nude atau lip tint\n\nYang penting: blend dengan baik dan jangan terlalu tebal! Practice makes perfect 💪✨";
+      } else if (q.includes("eyeshadow") || q.includes("mata")) {
+        return "Untuk eyeshadow, **Midnight Muse Eyeshadow Quad** perfect untuk pemula! Ada 2 shade matte untuk crease dan 2 shimmer untuk lid. Cara pakai: shade terang di kelopak, shade gelap di crease, shimmer di tengah kelopak. Blend pakai brush yang fluffy ya! ✨";
+      } else {
+        return "Pertanyaan menarik! Untuk rekomendasi produk yang lebih spesifik sesuai profil kulitmu, coba lihat hasil analisis di atas ya! Ada yang bisa saya bantu lagi? Tanya aja tentang lipstik, foundation, eyeshadow, atau tips makeup! 😊💄";
+      }
+    }
+
+    function addChatMessage(message, isUser = false) {
+      const chatMessages = document.getElementById("chat-messages");
+      if (!chatMessages) return;
+
+      const messageDiv = document.createElement("div");
+      messageDiv.className = "flex gap-2 " + (isUser ? "justify-end" : "");
+
+      if (!isUser) {
+        const avatar = document.createElement("div");
+        avatar.className = "w-8 h-8 rounded-full bg-gradient-to-br from-pink-500 to-pink-600 flex items-center justify-center text-sm flex-shrink-0";
+        avatar.textContent = "🤖";
+        messageDiv.appendChild(avatar);
+      }
+
+      const bubble = document.createElement("div");
+      bubble.className = isUser 
+        ? "bg-gradient-to-r from-pink-600 to-pink-500 text-white p-3 rounded-xl max-w-[80%] shadow-md"
+        : "flex-1 bg-gradient-to-r from-pink-50 to-white p-3 rounded-xl border border-pink-200";
+      
+      const text = document.createElement("p");
+      text.className = isUser ? "text-sm text-white" : "text-sm text-gray-800";
+      text.style.whiteSpace = "pre-line";
+      text.innerHTML = message.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      bubble.appendChild(text);
+
+      messageDiv.appendChild(bubble);
+      chatMessages.appendChild(messageDiv);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+
+
+    // Analysis form handler
+    document.addEventListener("DOMContentLoaded", () => {
+      const analysisForm = document.getElementById("analysis-form");
+      if (analysisForm) {
+        analysisForm.onsubmit = (e) => {
+          e.preventDefault();
+          
+          const skinType = document.getElementById("skin-type").value;
+          const skinTone = document.getElementById("skin-tone").value;
+          const undertone = document.getElementById("undertone").value;
+          const makeupLevel = document.getElementById("makeup-level").value;
+          
+          const concerns = [];
+          document.querySelectorAll('input[name="concern"]:checked').forEach(cb => {
+            concerns.push(cb.value);
+          });
+
+          userAnalysis = {
+            skinType,
+            skinTone,
+            undertone,
+            makeupLevel,
+            concerns
+          };
+
+          renderAnalysisResults(userAnalysis);
+          showToast("✨ Analisis selesai! Lihat rekomendasi di bawah");
+        };
+      }
+
+      // Chat form handler
+      const chatForm = document.getElementById("chat-form");
+      if (chatForm) {
+        chatForm.onsubmit = (e) => {
+          e.preventDefault();
+          const input = document.getElementById("chat-input");
+          const question = input.value.trim();
+          if (!question) return;
+
+          addChatMessage(question, true);
+          input.value = "";
+
+          setTimeout(() => {
+            const response = getAIResponse(question);
+            addChatMessage(response, false);
+          }, 500);
+        };
+      }
+    });
+
+    // Init
+    document.addEventListener("DOMContentLoaded", () => {
+      renderProducts("Semua");
+      updateCartBadge();
+    });
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9ac584e3a5744f6a',t:'MTc2NTQ2MTc0MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
